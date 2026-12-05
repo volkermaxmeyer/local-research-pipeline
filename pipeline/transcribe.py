@@ -11,7 +11,11 @@ def _get_model(model_size: str):
         return _model_cache[model_size]
     from faster_whisper import WhisperModel
 
-    model = WhisperModel(model_size, device="auto", compute_type="auto")
+    try:
+        model = WhisperModel(model_size, device="auto", compute_type="auto", local_files_only=True)
+    except Exception:
+        # not cached yet: first use downloads it from Hugging Face
+        model = WhisperModel(model_size, device="auto", compute_type="auto")
     _model_cache[model_size] = model
     return model
 
