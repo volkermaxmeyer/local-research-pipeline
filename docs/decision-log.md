@@ -61,3 +61,19 @@ Key decisions with reasoning and evidence. Format: context, decision, why, evide
 **Why:** Every one of these would grow the surface area faster than it grows the core value: one interview in, one trustworthy synthesis out. Documenting a limitation honestly beats half-fixing it.
 
 **Evidence:** The scope list in [product-process.md](product-process.md) and the "Known limits" section of the README match; nothing is silently missing.
+
+## 7. Model refresh checked (Dec 2026): no switch yet
+
+**Context:** Newer local models exist (Qwen 3.5, Gemma 4, Parakeet, MLX builds of Whisper). Test on an M1 with 16 GB, German and English, with the same prompt and the same interview for every candidate. The new models need Ollama 0.40 or later. After upgrading from 0.24, `gemma3:4b` failed to load (mmproj error) until it was re-pulled.
+
+**Decision:** Keep `qwen3:8b` and faster-whisper. Revisit when the pipeline becomes active again.
+
+**Why:** The project is on hold, so speed gains have no user yet. The faster transcription option needs real rework: no VAD filter, no streaming segments, a different return format. `qwen3.5:9b` shows no measurable quality difference over `qwen3:8b`.
+
+**Evidence:**
+- Transcription, against human live subtitles (15-min German TV news broadcast): faster-whisper 35.0 % WER, mlx-whisper 34.7 %, Parakeet 54 %. Parakeet dropped 29 whole sentences and drifted into English mid-sentence, so it is ruled out for German.
+- Speed: mlx-whisper 2.5× faster than faster-whisper (58-min recording: 300 s vs. 757 s).
+- Synthesis: `qwen3.5:9b` is equivalent to `qwen3:8b` in time (141 s EN) and completeness (7 of 7 sections, quotes genuine). It uses 7.9 vs. 6.3 GB, based on one run each, not blind.
+- `gemma4:e4b` translated German quotes into English, so it is rejected.
+
+**Open: output language.** All models write the analysis in English even for German interviews; quotes stay in the original language. A language rule in the system prompt did not hold with `qwen3:8b` (German runs stayed mostly English, whether the rule was placed first or among the hard rules). Stating the language directly before the transcript worked in a single run. To do when the pipeline becomes active: pass the language the user already selects for anonymization into `synthesize()`, and test with several runs.
